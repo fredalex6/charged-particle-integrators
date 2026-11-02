@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+
+# Generert av build_notebook.py, committes ikke underveis
+report.ipynb
+
+# Mellomlagrede resultater
+results/
