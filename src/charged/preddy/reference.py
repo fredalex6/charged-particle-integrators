@@ -1,6 +1,6 @@
 import numpy as np
 from scipy.integrate import solve_ivp
-from .common import System
+from .system import System
 
 
 def reference_solution(system: System, t_eval: np.ndarray, rtol: float = 1e-12, atol: float = 1e-12) -> tuple[np.ndarray, np.ndarray]:

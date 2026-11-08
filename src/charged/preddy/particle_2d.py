@@ -1,7 +1,7 @@
 import numpy as np
 from numba import njit
 
-from .common import System
+from .system import System
 
 
 class Particle2D(System):
