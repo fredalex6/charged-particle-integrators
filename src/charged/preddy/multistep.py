@@ -1,8 +1,8 @@
 import numpy as np
 from numba import njit
-from scipy.integrate import solve_ivp
 
 from .common import System
+from .reference import reference_solution
 
 
 @njit(cache=True)
@@ -11,21 +11,25 @@ def Delta(y: np.ndarray, j: int) -> np.ndarray:
     return 1/12 * (y[j-2] - 8*y[j-1] + 8*y[j+1] - y[j+2])
 
 
-@njit(cache=True)
+@njit
 def F(j, x, Ax, dA, gradU, h):
     v_j = 1/h * Delta(x, j)
     A_j = 1/h * Delta(Ax, j)
     return dA(x[j]).T @ v_j - A_j - gradU(x[j])
 
 
-@njit(cache=True)
+@njit
 def multistep_step(x, Ax, A, dA, gradU, h, N, beta0, beta1, alpha):
+    # avoid unnecessary computation
+    F_prev = F(3, x, Ax, dA, gradU, h)
+    F_curr = F(4, x, Ax, dA, gradU, h)
+
     for n in range(4, N - 3):
-        rhs = h**2 * (beta1*F(n-1, x, Ax, dA, gradU, h)
-                      + beta0*F(n, x, Ax, dA, gradU, h)
-                      + beta1*F(n+1, x, Ax, dA, gradU, h)) # right-hand side of eq. (10)
+        F_next = F(n+1, x, Ax, dA, gradU, h)
+        rhs = h**2 * (beta1*(F_prev + F_next) + beta0*F_curr) # right-hand side of eq. (10)
         x[n+4] = rhs - alpha[:-1] @ x[n-4:n+4] # find next x value
         Ax[n+4] = A(x[n+4]) # save A(x[n+4])
+        F_prev, F_curr = F_curr, F_next
 
     return x
 
@@ -40,17 +44,16 @@ def symmetric_multistep_method(system: System, h: float, N: int, a: tuple[float,
     # approximate solution
     x = np.zeros((N + 1, 3))
     v = np.zeros((N + 1, 3))
-
-    Ax = np.zeros((N + 1, 3)) # save all A(x[j]) to avoid unnecessary computation
+    
+    # save all A(x[j]) to avoid unnecessary computation
+    Ax = np.zeros((N + 1, 3)) 
 
     # generating starting values with RK45
-    y0 = np.concatenate([system.x_init, system.v_init])
     t_eval = h * np.arange(8)
-
-    sol = solve_ivp(system.diff_eq, (0, t_eval[-1]), y0, t_eval=t_eval, method="RK45", rtol=1e-10, atol=1e-12)
+    x0, _ = reference_solution(system, t_eval=t_eval, rtol=1e-10, atol=1e-12)
 
     # initialize x with starting values
-    x[:8] = sol.y[:3, :8].T
+    x[:8] = x0[:8]
 
     for j in range(8):
         Ax[j] = system.A(x[j])

@@ -43,11 +43,12 @@ class Tokamak(System):
         r2 = x1**2 + x2**2
         r = np.sqrt(r2)
 
-        return np.array([
-            [0.0, 0.0, 0.0],
-            [(r - 1) / (2*r), -x2 / (2*r*(r + x1)), 0.0],
-            [(x2*x3 - 2*x1) / (2*r2), -(x1*x3 + 2*x2) / (2*r2), -0.5*np.arctan2(x2, x1)],
-        ])
+        # nested tuples for JIT
+        return np.array((
+            (0.0, 0.0, 0.0),
+            ((r - 1) / (2*r), -x2 / (2*r*(r + x1)), 0.0),
+            ((x2*x3 - 2*x1) / (2*r2), -(x1*x3 + 2*x2) / (2*r2), -0.5*np.arctan2(x2, x1)),
+        ))
 
     def U(self, x) -> float:
         return 0.0

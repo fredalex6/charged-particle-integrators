@@ -42,11 +42,12 @@ class Particle2D(System):
         r2 = x1**2 + x2**2
         r = np.sqrt(r2)
 
-        dA1 = [-x1*x2, -(r2 + x2**2), 0.0]
-        dA2 = [r2 + x1**2, x1*x2, 0.0]
-        dA3 = [0.0, 0.0, 0.0]
+        # nested tuples for JIT
+        dA1 = (-x1*x2, -(r2 + x2**2), 0.0)
+        dA2 = (r2 + x1**2, x1*x2, 0.0)
+        dA3 = (0.0, 0.0, 0.0)
 
-        return 1/(3*r) * np.array([dA1, dA2, dA3])
+        return 1/(3*r) * np.array((dA1, dA2, dA3))
 
     def U(self, x) -> float:
         x1, x2, x3 = x.T
