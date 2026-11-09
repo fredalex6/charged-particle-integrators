@@ -2,7 +2,7 @@ import numpy as np
 from numba import njit
 
 from ..systems.system import System
-from reference import reference_solution
+from ..reference import reference_solution
 
 
 @njit(cache=True)
