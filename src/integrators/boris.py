@@ -4,7 +4,7 @@ from scipy.integrate import solve_ivp
 from numba import njit
 
 
-from .system import System
+from ..systems.system import System
 
 def initialize_boris(
     system: System,
