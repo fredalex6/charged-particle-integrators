@@ -26,7 +26,7 @@ def initialize_boris(
     
     return sol.y[3:, -1]
 
-@njit(cache = True)
+@njit
 def boris_step(
     x: np.ndarray,
     v_half: np.ndarray,
@@ -46,6 +46,27 @@ def boris_step(
     x_next = x + h * v_next_half
     
     return x_next, v_next_half
+
+@njit
+def boris_loop(
+    positions: np.ndarray,
+    velocities_half: np.ndarray,
+    h: float,   
+    B,
+    gradU,
+):
+    N = len(positions) - 1
+    for n in range(N + 1):
+        x = positions[n]
+        x_next, v_half_next = boris_step(
+            x, velocities_half[n], h, B(x), gradU(x), 
+        )
+        velocities_half[n + 1] = v_half_next
+        if n < N:
+            positions[n + 1] = x_next
+    
+    
+
 
 def solve_boris(
     system: System,
@@ -69,27 +90,9 @@ def solve_boris(
     positions[0] = system.x_init
     velocities_half[0] = v_initial_half
     
-    for n in range(N + 1):
-        B = system.B(positions[n])
-        grad_U = system.gradU(positions[n])
-        x_next, v_next_half = boris_step(
-            positions[n],
-            velocities_half[n],
-            h,
-            B,
-            grad_U,
-        )
-        
-        velocities_half[n + 1] = v_next_half
-        
-        if n < N:
-            positions[n + 1] = x_next
-    
-    velocities = 0.5 * (
+    boris_loop(positions, velocities_half, h, system.B, system.gradU)
+    velocities = 0.5*(
         velocities_half[:-1] + velocities_half[1:]
-     )
+        )
     
     return times, positions, velocities
-
-    
-    
