@@ -49,15 +49,13 @@ solve_boris(system, h_start, 10)
 
 print('Boris:')
 for i, h_i in enumerate(h):
-    N = round(T / h_i)
-    
     start_time = perf_counter()    
-    _, x, _ = solve_boris(system, h_i, N)
-    perf_times_sm[i] = perf_counter() - start_time
+    _, x, _ = solve_boris(system, h_i, T)
+    perf_times_bor[i] = perf_counter() - start_time
 
-    errors_sm[i] = np.linalg.norm(x[-1] - x_ref[-1])
+    errors_bor[i] = np.linalg.norm(x[-1] - x_ref[-1])
 
-    print(f"h = {h_i:g}, time taken: {perf_times_sm[i]:.2f} s")
+    print(f"h = {h_i:g}, time taken: {perf_times_bor[i]:.2f} s")
 
 fig, (ax1, ax2) = plt.subplots(nrows=2, ncols=2, figsize=(17, 6))
 fig.suptitle(f'{configuration} - order and efficiency')
