@@ -49,6 +49,8 @@ class Particle2D(System):
 
         return 1/(3*r) * np.array((dA1, dA2, dA3))
 
+    @staticmethod
+    @njit(cache=True)
     def U(self, x) -> float:
         x1, x2, x3 = x.T
         r2 = x1**2 + x2**2
