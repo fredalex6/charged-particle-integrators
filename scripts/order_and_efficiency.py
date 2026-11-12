@@ -8,13 +8,14 @@ from src.systems.tokamak import Tokamak
 
 from src.integrators.boris import solve_boris
 from src.integrators.multistep import symmetric_multistep_method
+from src.integrators.rk4 import solve_rk4
 
 from pathlib import Path
 
 def order_and_efficiency(configuration: str, T, h_start):
     if configuration == 'tokamak':
         system = Tokamak()
-    elif configuration == 'particle2D':
+    elif configuration == 'particle2d':
         system = Particle2D()
     else:
         raise ValueError('System must be either "particle2d" or "tokamak"')
@@ -56,12 +57,27 @@ def order_and_efficiency(configuration: str, T, h_start):
 
         print(f"h = {h_i:g}, time taken: {perf_times_bor[i]:.4f} s")
 
-    fig, (ax1, ax2) = plt.subplots(nrows=2, ncols=2, figsize=(17, 6), sharex = 'col', sharey = 'col')
+    errors_rk4 = np.zeros(len(h))
+    perf_times_rk4 = np.zeros(len(h))
+
+    solve_rk4(system, h_start, 10)
+
+    print('RK4:')
+    for i, h_i in enumerate(h):
+        start_time = perf_counter()
+        _, x, _ = solve_rk4(system, h_i, T)
+        perf_times_rk4[i] = perf_counter() - start_time
+
+        errors_rk4[i] = np.linalg.norm(x[-1] - x_ref[-1])
+
+        print(f"h = {h_i:g}, time taken: {perf_times_rk4[i]:.4f} s")
+
+    fig, (ax1, ax2, ax3) = plt.subplots(nrows=3, ncols=2, figsize=(17, 9), sharex = 'col', sharey = 'col')
     fig.suptitle(f'{configuration} - order and efficiency')
 
     ax1[0].loglog(h, errors_bor, 'o-', color = 'blue')
     for p in [2, 4]:
-        ax1[0].loglog(h, errors_sm[-1] * (h / h[-1])**p, '--', label = rf'$h^{p}$')
+        ax1[0].loglog(h, errors_bor[-1] * (h / h[-1])**p, '--', label = rf'$h^{p}$')
         
     ax1[0].set(title = 'Boris - convergence', xlabel = 'Step sizes', ylabel = 'Position error')
     ax1[0].legend()
@@ -78,6 +94,15 @@ def order_and_efficiency(configuration: str, T, h_start):
     ax2[1].loglog(errors_sm, perf_times_sm, 'o-', color = 'orange')
     ax2[1].set(title = 'Multistep - work-precision', xlabel = 'Position error', ylabel = 'Runtime (s)')
 
+    ax3[0].loglog(h, errors_rk4, 'o-', color = 'green')
+    for p in [2, 4]:
+        ax3[0].loglog(h, errors_rk4[-1] * (h / h[-1])**p, '--', label = rf'$h^{p}$')
+    ax3[0].set(title = 'RK4 - convergence', xlabel = 'Step sizes', ylabel = 'Position error')
+    ax3[0].legend()
+
+    ax3[1].loglog(errors_rk4, perf_times_rk4, 'o-', color = 'green')
+    ax3[1].set(title = 'RK4 - work-precision', xlabel = 'Position error', ylabel = 'Runtime (s)')
+
     plt.tight_layout()
 
     model_folder = "2d" if configuration == "particle2d" else "3d"
@@ -88,4 +113,5 @@ def order_and_efficiency(configuration: str, T, h_start):
         
 
 if __name__ == "__main__":
+    order_and_efficiency("particle2d", T=1000, h_start=0.1)
     order_and_efficiency("tokamak", T=1000, h_start=0.1)

@@ -4,7 +4,7 @@ import numpy as np
 from numba import njit
 
 
-from charged.common import System
+from systems.system import System
 
 @njit(cache=True)
 def B_tok(x):
