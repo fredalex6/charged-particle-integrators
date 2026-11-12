@@ -3,8 +3,8 @@ from numba import njit
 import matplotlib.pyplot as plt
 
 
-from charged.rk4 import rk4
-from charged.tokamak import A_tok, B_tok
+from charged.sammo.sammo_functions.rk4 import rk4
+from charged.sammo.sammo_functions.tokamak import A_tok, B_tok
 
 x_0 = np.array([1.2, 0.0, 0.0])
 v_0 = np.array([0, 4.816*10**-4, -2.059*10**-3])
