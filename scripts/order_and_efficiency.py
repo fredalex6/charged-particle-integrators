@@ -40,7 +40,7 @@ def order_and_efficiency(configuration: str, T, h_start):
 
         errors_sm[i] = np.linalg.norm(x[-1] - x_ref[-1])
 
-        print(f"h = {h_i:g}, time taken: {perf_times_sm[i]:.4f} s")
+        print(f"    h = {h_i:g}, time taken: {perf_times_sm[i]:.4f} s")
 
     errors_bor = np.zeros(len(h))
     perf_times_bor = np.zeros(len(h))
@@ -55,7 +55,7 @@ def order_and_efficiency(configuration: str, T, h_start):
 
         errors_bor[i] = np.linalg.norm(x[-1] - x_ref[-1])
 
-        print(f"h = {h_i:g}, time taken: {perf_times_bor[i]:.4f} s")
+        print(f"    h = {h_i:g}, time taken: {perf_times_bor[i]:.4f} s")
 
     errors_rk4 = np.zeros(len(h))
     perf_times_rk4 = np.zeros(len(h))
@@ -70,10 +70,10 @@ def order_and_efficiency(configuration: str, T, h_start):
 
         errors_rk4[i] = np.linalg.norm(x[-1] - x_ref[-1])
 
-        print(f"h = {h_i:g}, time taken: {perf_times_rk4[i]:.4f} s")
+        print(f"    h = {h_i:g}, time taken: {perf_times_rk4[i]:.4f} s")
 
     fig, (ax1, ax2, ax3) = plt.subplots(nrows=3, ncols=2, figsize=(17, 9), sharex = 'col', sharey = 'col')
-    fig.suptitle(f'{configuration} - order and efficiency')
+    fig.suptitle(f"{configuration} - order and efficiency (T = {T:g})")
 
     ax1[0].loglog(h, errors_bor, 'o-', color = 'blue')
     for p in [2, 4]:
@@ -103,6 +103,17 @@ def order_and_efficiency(configuration: str, T, h_start):
     ax3[1].loglog(errors_rk4, perf_times_rk4, 'o-', color = 'green')
     ax3[1].set(title = 'RK4 - work-precision', xlabel = 'Position error', ylabel = 'Runtime (s)')
 
+    orders_bor = np.log2(errors_bor[:-1] / errors_bor[1:])
+    orders_sm = np.log2(errors_sm[:-1] / errors_sm[1:])
+    orders_rk4 = np.log2(errors_rk4[:-1] / errors_rk4[1:])
+
+    print("\nObserved convergence orders")
+    for i in range(len(h) - 1):
+        print(f"h = {h[i]:g} -> {h[i + 1]:g}")
+        print(f"    Boris:     {orders_bor[i]:.2f} (expected 2)")
+        print(f"    Multistep: {orders_sm[i]:.2f} (expected 4)")
+        print(f"    RK4:       {orders_rk4[i]:.2f} (expected 4)")
+    
     plt.tight_layout()
 
     model_folder = "2d" if configuration == "particle2d" else "3d"
