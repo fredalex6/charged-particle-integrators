@@ -13,6 +13,7 @@ def Delta(y: np.ndarray, j: int) -> np.ndarray:
 
 @njit
 def F(j, x, Ax, dA, gradU, h):
+    """Discrete force F_j = A'(x_j)^T v_j - (d/dt A(x))_j - grad U(x_j)."""
     v_j = 1/h * Delta(x, j)
     A_j = 1/h * Delta(Ax, j)
     return dA(x[j]).T @ v_j - A_j - gradU(x[j])
@@ -20,7 +21,7 @@ def F(j, x, Ax, dA, gradU, h):
 
 @njit
 def multistep_step(x, Ax, A, dA, gradU, h, N, beta0, beta1, alpha):
-    # avoid unnecessary computation
+    # save recurring values
     F_prev = F(3, x, Ax, dA, gradU, h)
     F_curr = F(4, x, Ax, dA, gradU, h)
 
@@ -35,11 +36,7 @@ def multistep_step(x, Ax, A, dA, gradU, h, N, beta0, beta1, alpha):
 
 
 def symmetric_multistep_method(system: System, h: float, N: int, a: tuple[float, float, float] = (-0.7, 0.1, 0.9)) -> tuple[np.ndarray, np.ndarray]:
-    """Fourth-order symmetric multistep method, eq. (10).
-
-    Starting values x(0), ..., x(7) from reference_solution.
-    v from the five-point central difference (not available at the last two steps).
-    """
+    """Fourth-order symmetric multistep method, eq. (10)."""
 
     # approximate solution
     x = np.zeros((N + 1, 3))
