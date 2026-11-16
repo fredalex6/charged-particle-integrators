@@ -1,3 +1,5 @@
+"""Code for generating and saving reference data files, created with Claude."""
+
 from pathlib import Path
 import numpy as np
 

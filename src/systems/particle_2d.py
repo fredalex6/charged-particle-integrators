@@ -6,6 +6,7 @@ from .system import System
 
 class Particle2D(System):
     def __init__(self):
+        # inital values
         self.x_init = np.array([0.0, 1.0, 0.1])
         self.v_init = np.array([0.09, 0.05, 0.20])
 

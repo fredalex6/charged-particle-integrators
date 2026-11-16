@@ -2,7 +2,8 @@ from abc import ABC, abstractmethod
 
 import numpy as np
 
-
+# abstract system class, with methods made with
+# Tokamak and the 2D charged particle system in mind
 class System(ABC):
     x_init: np.ndarray
     v_init: np.ndarray
@@ -23,6 +24,7 @@ class System(ABC):
     def gradU(self, x): ...
 
     def diff_eq(self, t: float, y: np.ndarray) -> np.ndarray:
+        """The differential system, the parameter 'fun' in scipy.solve_ivp."""
         x, v = y[:3], y[3:]
         _dA = self.dA(x)
         return np.concatenate([v, (_dA.T - _dA) @ v - self.gradU(x)])

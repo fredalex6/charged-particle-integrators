@@ -6,6 +6,7 @@ from .system import System
 
 class Tokamak(System):
     def __init__(self):
+        # inital values
         self.x_init = np.array([1.2, 0.0, 0.0])
         self.v_init = np.array([0.0, 4.816e-4, -2.059e-3])
 
